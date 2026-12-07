@@ -6377,7 +6377,7 @@ class MapViewModel @Inject constructor(
         app.vela.ui.ParkingActions.arrivedByCar = { _state.value.travelMode == TravelMode.DRIVE }
         app.vela.ui.ParkingActions.parkedAt = { _state.value.parkedAtMillis }
     }
-    init { app.vela.ui.SavedActions.rename = ::renamePlace; app.vela.ui.ShapeActions.delete = ::deleteOpenedShape; app.vela.ui.ShapeActions.edit = ::editOpenedShape; app.vela.ui.RouteActions.pinTrip = ::pinTripShortcut; app.vela.ui.RouteActions.modeKey = { app.vela.ui.TripShortcut.defaultIcon(_state.value.travelMode) }; app.vela.ui.RouteActions.camerasChanged = { cameraRoutePlan.chipTapped(app.vela.ui.FlockRouteAlert.on.value); if (_state.value.directionsOpen) route(_state.value.travelMode) }; app.vela.ui.RouteActions.bikeShareChanged = ::researchBikeShare; app.vela.ui.RouteActions.bikeDirections = ::bikeDirections; app.vela.ui.RouteActions.walkDirections = ::walkDirections; app.vela.ui.RouteActions.startTransit = ::startTransitNav
+    init { app.vela.ui.SavedActions.rename = ::renamePlace; app.vela.ui.ShapeActions.delete = ::deleteOpenedShape; app.vela.ui.ShapeActions.edit = ::editOpenedShape; app.vela.ui.RouteActions.pinTrip = ::pinTripShortcut; app.vela.ui.RouteActions.modeKey = { app.vela.ui.TripShortcut.defaultIcon(_state.value.travelMode) }; app.vela.ui.RouteActions.truckChanged = ::setTruck; app.vela.ui.RouteActions.camerasChanged = { cameraRoutePlan.chipTapped(app.vela.ui.FlockRouteAlert.on.value); if (_state.value.directionsOpen) route(_state.value.travelMode) }; app.vela.ui.RouteActions.bikeShareChanged = ::researchBikeShare; app.vela.ui.RouteActions.bikeDirections = ::bikeDirections; app.vela.ui.RouteActions.walkDirections = ::walkDirections; app.vela.ui.RouteActions.startTransit = ::startTransitNav
         // The camera chip's ask for this trip ends with the directions.
         viewModelScope.launch {
             _state.map { it.directionsOpen }.distinctUntilChanged().collect { open -> if (!open) cameraRoutePlan.clearAsk() }
@@ -7053,6 +7053,15 @@ class MapViewModel @Inject constructor(
             .edit().putString("travel_mode", mode.name).apply()
         _state.update { it.copy(travelMode = mode) }
         route(mode)
+    }
+
+    /** The route panel's vehicle chip: the same switch as Settings > Truck, so a lorry can be
+     *  planned without leaving the map. Walking, cycling and transit ignore it, so only a drive is
+     *  fetched again. */
+    fun setTruck(on: Boolean) {
+        if (app.vela.ui.Truck.profile.value.enabled == on) return
+        app.vela.ui.Truck.setEnabled(appContext, on)
+        if (_state.value.travelMode == TravelMode.DRIVE) route(TravelMode.DRIVE)
     }
 
     /** Mirror the chooser's avoid toggles into [app.vela.core.data.RoutingPrefs] so the nav

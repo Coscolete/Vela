@@ -12,6 +12,10 @@ like the upstream app.
 When it is on, every DRIVE route is planned for that vehicle, planning and reroute alike. Walking,
 cycling and transit are untouched.
 
+The route panel carries the same switch as a "Vehículo: Coche | Camión" chip row, shown only while
+the mode is a drive: a driver who loads some days should not have to leave the map to say so. It
+writes the same preference as Settings, and the plan is fetched again for the chosen vehicle.
+
 ## Which router answers
 
 1. Valhalla's truck costing at `valhalla1.openstreetmap.de`, the same FOSSGIS instance as the
@@ -66,6 +70,7 @@ where the car route would have used shortcuts.
 | `core/src/main/java/app/vela/core/truck/TruckProfile.kt` | The vehicle and `TruckRouting`, the process-wide value `:core` reads, the way `NoGoogle` holds its flag |
 | `app/src/main/java/app/vela/ui/Truck.kt` | The `vela_settings` keys (`truck_*`), read at launch and written by the settings screen |
 | `app/src/main/java/app/vela/ui/settings/sections/TruckSettings.kt` | Settings > Truck |
+| `app/src/main/java/app/vela/ui/truck/TruckVehicleRow.kt` | The route panel's vehicle chips |
 | `app/src/main/res/values/strings_truck.xml`, `values-es/strings_truck.xml` | Its strings, kept out of `strings.xml` so an upstream merge does not touch them |
 
 The value is not in `calibration.json`: that file is signed with upstream's key and a truck block

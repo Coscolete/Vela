@@ -1788,6 +1788,10 @@ fun DirectionsPanel(
                 // The tabs run edge to edge like the picker's: pull them back over the panel's
                 // start padding so the first glyph lines up with the title.
                 ModeTabs(currentMode, modeEtas, ink, onModeSelected, Modifier.bleed(20.dp, 8.dp), firstFocus = dirAutoFocus)
+                // The vehicle belongs where the trip is planned (Settings > Truck is its home).
+                if (currentMode == TravelMode.DRIVE) {
+                    app.vela.ui.truck.TruckVehicleRow(ink = ink, dim = dim)
+                }
                 HorizontalDivider(color = dim.copy(alpha = 0.25f), modifier = Modifier.bleed(20.dp, 8.dp))
             }
             // The endpoint rows (origin / stops / destination, swap, close) live in the

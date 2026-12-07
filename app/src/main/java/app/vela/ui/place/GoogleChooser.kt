@@ -287,6 +287,10 @@ fun GoogleStyleDirectionsPanel(
                 ModeTabs(currentMode, modeEtas, ink, onModeSelected, firstFocus = firstFocus)
             }
             HorizontalDivider(color = dim.copy(alpha = 0.25f))
+            // Coche or camión, right where the trip is planned: the same switch as Settings > Truck.
+            if (currentMode == TravelMode.DRIVE) {
+                app.vela.ui.truck.TruckVehicleRow(ink = ink, dim = dim)
+            }
             // The selected route, summarized. Always visible (the collapsed sheet is this).
             val route = activeRoute ?: routes.firstOrNull()
             // LANDSCAPE (compact): everything between the tabs and the action bar scrolls, so a

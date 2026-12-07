@@ -24,6 +24,9 @@
     <string name="settings_truck_avoid_unpaved_hint">Mantiene la ruta en vías pavimentadas salvo que el viaje empiece o acabe en una pista.</string>
     <string name="settings_truck_note">Las rutas de camión vienen del router abierto y de la región descargada. En este modo no hay tráfico en vivo de Google.</string>
     <string name="place_truck_unchecked">Ruta de coche: no se han comprobado la altura, el peso ni la categoría ADR de tu vehículo.</string>
+    <string name="route_vehicle">Vehículo</string>
+    <string name="route_vehicle_car">Coche</string>
+    <string name="route_vehicle_truck">Camión</string>
     <string name="settings_truck_unit_m">m</string>
     <string name="settings_truck_unit_t">t</string>
 </resources>

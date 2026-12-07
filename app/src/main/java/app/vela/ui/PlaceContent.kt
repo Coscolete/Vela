@@ -232,6 +232,9 @@ object RouteActions {
     @Volatile var pinTrip: ((label: String, iconKey: String, themed: Boolean) -> Unit)? = null
     /** The current trip's travel mode as a shortcut glyph key, the dialog's starting pick. */
     @Volatile var modeKey: (() -> String)? = null
+    /** The route panel's vehicle chip flipped between car and truck: the same switch as Settings >
+     *  Truck, and the drive is planned again for it. */
+    @Volatile var truckChanged: ((Boolean) -> Unit)? = null
 }
 
 /** The parking spot, for surfaces away from the map's own parking button: the arrival card
