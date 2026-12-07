@@ -500,6 +500,10 @@ off the list when it has been.
   Head Unit's layouts change only the visible area), the stuck-surface probe, the fallback firing
   on its own, and heat on a drive longer than about twenty minutes (a 22 minute demo drive reached
   thermal status 2 near its end).
+- The car map follows "Road behind you" (SPEC 10.6): off, the driven part disappears behind the
+  arrow on the live map and on snapshots; on, it stays gray. Unit tests for the piece's colors and
+  the snapshot stroke. Not yet seen on the Desktop Head Unit, with the trail on and off, in traffic
+  colors, paused, and on the snapshot fallback (`carLiveMap` 0).
 - The arrival says "You have arrived" without a side when the car was last seen in the
   destination zone off the line or driving the other way along it (SPEC 4.6,
   `NavState.endOffLine`): unit tests for another aisle of a lot, a U-turn, one GPS jump and a

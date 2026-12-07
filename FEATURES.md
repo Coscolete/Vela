@@ -474,7 +474,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   Android Auto "Show the map on the phone too" keeps it.
 - The car map has the phone's parking lot, plaza, field and trail fills, and shows the traffic
   layer when it is on.
-- On the car map the driven line ends at the arrow. The rest of the road keeps its traffic color.
+- On the car map the line ends at the arrow and the rest of the road keeps its traffic color. The
+  road already driven disappears, or stays gray with "Road behind you" on, as on the phone.
 - Buttons for the voice and end over the map, plus recenter and overview; pause, zoom and the
   search along the route stay on the phone. The voice button steps on, alerts only and off, like
   the phone's.
