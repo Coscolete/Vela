@@ -356,6 +356,13 @@ In the code behind an adb-only switch, so no one sees it. Each says what it wait
 Each of these passed its unit tests and has not been seen or heard where it matters. Take one
 off the list when it has been.
 
+- The wait at a stop (SPEC 4.4): the turn card's "Arrived at <stop>" with Continue filling over
+  30 s, the car's message card with Continue, the notification's title and Continue action.
+  Unit tests for the session (`StopWaitTest`); the phone card seen on an emulator in a simulated
+  drive. Not yet driven: check on a real stop that pulling into a lot does not start the next leg
+  early (`stopLeaveM`, the speed rule), that a driver who keeps going hears the next turn about
+  50 m on, that the leg's first line comes once and in time, and that Continue on a car screen
+  and the notification start the leg.
 - The countdown on the prompts that close themselves (SPEC 10.2, `PromptCountdown`): the ring
   around the X, and the fill across Switch on a faster route that will be taken. Unit tests for
   the clock; every prompt seen on the Android 8 emulator in a simulated drive around Davis, day
