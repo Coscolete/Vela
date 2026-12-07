@@ -88,6 +88,33 @@ there would be replaced by the next signed push.
 
 - `./gradlew :core:testDebugUnitTest --tests '*TruckProfileTest'` pins the parameter ids, the
   plain number format and the ADR clamp.
+- `ObfTruckProbeTest` routes real trips over a downloaded region:
+  `--tests '*ObfTruckProbeTest*' -DvelaObf=<dir> --rerun-tasks` (a folder holding `<id>.obf`
+  files and an `index.json` like ObfStore writes). Without the property it skips.
 - On a phone: install with `-PappId=app.vela.truck` beside the upstream app, turn on Settings >
   Truck, set the measurements, and read `VelaDirections` in logcat. A truck answer logs no
   fallback line.
+
+## Measurements so far
+
+OsmAnd's builder adds the derived profile's flag to the parameter map it is handed, so that map
+must be mutable: an immutable one throws `UnsupportedOperationException`, which the engine reads as
+"no route found". `ObfTruckProbeTest` pins the flag.
+
+On the La Rioja region (obf rev 2026-10-02, 5 MB) with the probe's trips:
+
+| Trip | Car | Lorry 4.0 m / 40 t | Lorry 7.0 m / 80 t |
+| --- | --- | --- | --- |
+| Logrono to Haro | 47.76 km, 2631 s | 47.76 km, 2631 s | 47.76 km, 2631 s |
+| Haro to Alfaro | 120.33 km, 4866 s | 120.33 km, 4865 s | 120.33 km, 4865 s |
+| AP-68 tunnel carriageway (OSM `maxheight` 5.57 m) | 1.23 km, 40 s | 1.23 km, 40 s | 6.65 km, 533 s |
+
+The main corridors carry no restriction a 4 m lorry hits, so their answers match the car's. The
+tunnel trip is the proof the measurements reach the router: the 7 m lorry leaves the motorway and
+adds 5.4 km, and each trip routes in under half a second.
+
+## Not checked yet
+
+- No trip through a weight, width, length or ADR tunnel restriction has been driven by hand.
+- The fallback order (Valhalla, then the region, then the car path) has not been seen on a phone
+  with the network cut mid-route.

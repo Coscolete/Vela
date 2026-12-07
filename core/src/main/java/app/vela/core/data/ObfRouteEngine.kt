@@ -126,7 +126,10 @@ class ObfRouteEngine(private val obfRootOf: () -> File) : RouteEngine {
                     // The wait for the lock counts: a caller that has already given up gets nothing started.
                     val leftMs = maxMs?.let { it - (System.currentTimeMillis() - startMs) }
                     if (leftMs != null && leftMs <= 0) return emptyList()
-                    val params = buildMap {
+                    // Mutable on purpose: the builder adds the derived profile's own flag
+                    // (`profile_truck`) to this map, and an immutable one throws
+                    // UnsupportedOperationException, which reads as "no route found".
+                    val params = mutableMapOf<String, String>().apply {
                         // routing.xml parameter ids - the router excludes matching roads at
                         // calc time, no baked profiles needed (unlike the GraphHopper CH pair).
                         if (avoidTolls) put("avoid_toll", "true")
