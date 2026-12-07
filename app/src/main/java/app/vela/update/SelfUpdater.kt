@@ -76,6 +76,12 @@ class SelfUpdater @Inject constructor(
      *  changes), or the newest nightly when that is ahead and holds canary's commit
      *  ([canaryPick]). */
     suspend fun check(installedVersionCode: Int, channel: String = CHANNEL_STABLE): UpdateInfo? = withContext(Dispatchers.IO) {
+        // A fork build is signed with its own key, so upstream's APK cannot install over it
+        // ([app.vela.Fork]). Offering the download would only end in the installer refusing it.
+        if (app.vela.Fork.SKIP_UPDATE_CHECK) {
+            android.util.Log.d("VelaUpdate", "check skipped: this build is a fork")
+            return@withContext null
+        }
         val currentVersionCode = legacyCode(installedVersionCode)
         runCatching {
             fun releaseToInfo(o: JSONObject): UpdateInfo? {

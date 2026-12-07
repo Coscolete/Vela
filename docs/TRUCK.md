@@ -77,8 +77,10 @@ there would be replaced by the next signed push.
   car path applies on a reroute. The fallback to the car path does apply it.
 - No weighbridge, rest area, height barrier or ADR place layer, and no warning on the map for a
   bridge lower than the vehicle.
-- The in-app updater still points at upstream's releases. Its APK cannot install over this build,
-  because the signing key differs. A fork build is installed by hand.
+- Updates are by hand. `app/src/main/java/app/vela/Fork.kt` turns the launch-time update check
+  off: it reads upstream's releases, and upstream's APK cannot install over this build because the
+  signing key differs. Turning it back on needs this repository's keystore secrets (so its own
+  APKs install) and the check pointed at this repository's API; the tag scheme is unchanged.
 - Only this fork's Spanish bake is assumed. Offline truck routing covers the regions that are
   downloaded, and the truck restrictions come from the same OpenStreetMap data as the car ones.
 
