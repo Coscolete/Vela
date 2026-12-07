@@ -18,10 +18,13 @@ writes the same preference as Settings, and the plan is fetched again for the ch
 
 ## Which router answers
 
-1. Valhalla's truck costing at `valhalla1.openstreetmap.de`, the same FOSSGIS instance as the
-   car and bike routes, with a 8 s deadline. Alternates are asked for on a trip without stops.
-2. The downloaded region, through the on-device OsmAnd car profile with its `profile_truck` branch
-   on and the measurements as parameters. Same deadline.
+1. The downloaded region, through the on-device OsmAnd car profile with its `profile_truck`
+   branch on and the measurements as parameters, with a 3 s cap. It goes first because it is the
+   only one of the two that keeps a lorry off residential streets (see below).
+2. Valhalla's truck costing at `valhalla1.openstreetmap.de`, the same FOSSGIS instance as the
+   car and bike routes, with a 8 s deadline. It answers when no region covers the trip or the
+   region's plain search ran out of its budget, which is what a long trip over a dense region
+   does. Alternates are asked for on a trip without stops.
 3. The ordinary car path, only when neither truck router answered. It is logged as
    `truck: neither truck router answered, falling back to the car path`, and each route it
    returns carries `truckUnchecked`, so the route chooser says "Car route: your vehicle's height,

@@ -1021,19 +1021,27 @@ class GoogleMapsDataSource @Inject constructor(
         // a tiny leftover budget from cancelling every attempt before the request is sent.
         val wait = (budgetMs ?: if (urgent) URGENT_DEFAULT_BUDGET_MS else TRUCK_WAIT_MS)
             .coerceIn(1_500L, TRUCK_WAIT_MS)
-        val online = runCatching {
-            ValhallaRouter.truckRoute(
-                http, points, profile, avoidTolls, avoidHighways, avoidFerries,
-                timeoutMs = wait, alternates = !urgent && waypoints.isEmpty(),
+        // The downloaded region goes FIRST. It is the only router whose table keeps a lorry off
+        // residential streets (the public Valhalla has no such option), and this mode has no live
+        // traffic to lose. Its own wait is short: a long trip that would run out of the router's
+        // memory budget gives up and leaves the answer to Valhalla, which is fine on motorways.
+        val offlineWait = minOf(wait, TRUCK_OFFLINE_WAIT_MS)
+        val offline = runCatching {
+            routeEngine.route(
+                origin, destination, TravelMode.DRIVE, avoidTolls, avoidHighways, avoidFerries,
+                departBearingDeg, maxMs = offlineWait,
             )
         }.getOrDefault(emptyList())
-        val routes = online.ifEmpty {
+        val routes = offline.ifEmpty {
             runCatching {
-                routeEngine.route(
-                    origin, destination, TravelMode.DRIVE, avoidTolls, avoidHighways, avoidFerries,
-                    departBearingDeg, maxMs = wait,
+                ValhallaRouter.truckRoute(
+                    http, points, profile, avoidTolls, avoidHighways, avoidFerries,
+                    timeoutMs = wait, alternates = !urgent && waypoints.isEmpty(),
                 )
             }.getOrDefault(emptyList())
+        }
+        if (routes.isNotEmpty()) {
+            android.util.Log.i("VelaDirections", "truck: " + (if (offline.isNotEmpty()) "the downloaded region answered" else "Valhalla answered") + " (" + (routes.firstOrNull()?.distanceMeters?.div(1000.0)?.toInt() ?: 0) + " km)")
         }
         if (routes.isEmpty()) {
             android.util.Log.i("VelaDirections", "truck: neither truck router answered, falling back to the car path")
@@ -2686,6 +2694,9 @@ class GoogleMapsDataSource @Inject constructor(
         // A truck route crosses borders and reads a denser restriction graph than a car one; the
         // FOSSGIS instance answered a 620 km Spain trip in about 2 s and a city trip in under 1 s.
         private const val TRUCK_WAIT_MS = 8_000L
+        /** How long the downloaded region gets before the trip is left to Valhalla. A city or a
+         *  short regional trip answers in under half a second; this covers a slower phone. */
+        private const val TRUCK_OFFLINE_WAIT_MS = 3_000L
         private const val WALK_GOOGLE_WAIT_MS = 6_000L
         private const val WALK_NAME_WAIT_MS = 8_000L
         private const val SPUR_TURN_NEAR_M = 150.0
