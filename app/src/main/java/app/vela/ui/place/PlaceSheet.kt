@@ -1976,6 +1976,28 @@ fun DirectionsPanel(
                         )
                     }
                 }
+                // Truck mode's own honesty note: both truck routers failed and this is the car
+                // route, so say the vehicle was never checked instead of drawing a route the
+                // driver would trust.
+                if (routes.isNotEmpty() && routes.all { it.truckUnchecked }) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 8.dp),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        Icon(
+                            SymOutlined.Info,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp).padding(top = 2.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            stringResource(R.string.place_truck_unchecked),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = ink,
+                        )
+                    }
+                }
             }
             if (onShowTraffic != null && currentMode != TravelMode.TRANSIT && routes.isNotEmpty()) {
                 TrafficOnTapRow(onShowTraffic, ink, Modifier.padding(top = 8.dp))

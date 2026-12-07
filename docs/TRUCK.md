@@ -19,7 +19,9 @@ cycling and transit are untouched.
 2. The downloaded region, through the on-device OsmAnd car profile with its `profile_truck` branch
    on and the measurements as parameters. Same deadline.
 3. The ordinary car path, only when neither truck router answered. It is logged as
-   `truck: neither truck router answered, falling back to the car path`.
+   `truck: neither truck router answered, falling back to the car path`, and each route it
+   returns carries `truckUnchecked`, so the route chooser says "Car route: your vehicle's height,
+   weight and ADR category were not checked" instead of drawing a route the driver would trust.
 
 Google is never asked for a truck route: its reply carries no vehicle profile, so it cannot know a
 height, a weight or an ADR category. Its live traffic is therefore not available in this mode.

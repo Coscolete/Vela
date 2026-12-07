@@ -24,6 +24,7 @@
     <string name="settings_truck_avoid_unpaved">Avoid unpaved roads</string>
     <string name="settings_truck_avoid_unpaved_hint">Stays on paved roads unless the trip starts or ends on a track.</string>
     <string name="settings_truck_note">Truck routes come from the open router and the downloaded region. Google\'s live traffic is not available in this mode.</string>
+    <string name="place_truck_unchecked">Car route: your vehicle\'s height, weight and ADR category were not checked.</string>
     <string name="settings_truck_unit_m">m</string>
     <string name="settings_truck_unit_t">t</string>
 </resources>

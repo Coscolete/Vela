@@ -515,6 +515,13 @@ fun GoogleStyleDirectionsPanel(
                                         Text(stringResource(R.string.place_avoid_not_honored), style = MaterialTheme.typography.bodyMedium, color = ink)
                                     }
                                 }
+                                if (routes.isNotEmpty() && routes.all { it.truckUnchecked }) {
+                                    Row(Modifier.padding(start = 20.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.Top) {
+                                        Icon(SymOutlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(stringResource(R.string.place_truck_unchecked), style = MaterialTheme.typography.bodyMedium, color = ink)
+                                    }
+                                }
                             }
                             Text(
                                 stringResource(R.string.exp_chooser_along),

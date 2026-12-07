@@ -305,6 +305,12 @@ data class Route(
     // toggled-on avoid is never silently ignored (the Reddit "still routed me through the
     // motorway" report).
     val avoidNotHonored: Boolean = false,
+    // Truck mode asked for a route for the vehicle and NEITHER truck router answered (Valhalla
+    // the online one, the downloaded region the offline one), so this is the ordinary car route.
+    // Nothing on it was checked against the vehicle's height, width, length, weight or ADR
+    // category, and the chooser says so: a silent car route is the one failure truck mode exists
+    // to prevent.
+    val truckUnchecked: Boolean = false,
     // Computed ON THE PHONE from a downloaded region (no network, or an avoid toggle Google could
     // not honor). The picker says so instead of a traffic word: an offline route has no live
     // traffic and the user should know which kind they are looking at (issue #350).

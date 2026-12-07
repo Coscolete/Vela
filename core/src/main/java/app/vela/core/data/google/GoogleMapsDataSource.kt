@@ -1037,7 +1037,7 @@ class GoogleMapsDataSource @Inject constructor(
             return directionsPlain(
                 origin, destination, TravelMode.DRIVE, waypoints, avoidTolls, avoidHighways, avoidFerries,
                 urgent, departBearingDeg, budgetMs, behind, turnRound,
-            )
+            ).map { it.copy(truckUnchecked = true) }
         }
         return io { coroutineScope { routes.map { r -> async { withLotTurn(onLine(r), urgent) } }.awaitAll() } }
     }
