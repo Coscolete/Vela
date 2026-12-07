@@ -34,7 +34,9 @@ fi
 # Both checks read English text only. A translation is another language ("utilisé" is French, not a
 # British "utilise") and may use the dashes its language uses. The en-GB file exists to be British,
 # so it is spared the spelling check but still checked for em dashes.
-ADDED_EN="$(git diff "$RANGE" -U0 -- '*.md' '*.kt' '*.xml' '*.sh' '*.yml' ':(exclude)scripts/check-writing.sh' ':(exclude)app/src/main/res/values-*/*' 2>/dev/null | grep '^+' | grep -v '^+++' || true)"
+# The fork's truck routing table is a copy of OsmAnd's own file and has to keep its wording
+# ("metre"), so it is data, like the keyword lists.
+ADDED_EN="$(git diff "$RANGE" -U0 -- '*.md' '*.kt' '*.xml' '*.sh' '*.yml' ':(exclude)scripts/check-writing.sh' ':(exclude)app/src/main/res/values-*/*' ':(exclude)core/src/main/resources/app/vela/core/truck/routing-truck.xml' 2>/dev/null | grep '^+' | grep -v '^+++' || true)"
 ADDED="$ADDED_EN
 $(git diff "$RANGE" -U0 -- 'app/src/main/res/values-en-rGB/*' 2>/dev/null | grep '^+' | grep -v '^+++' || true)"
 # The keyword lists that must carry BOTH spellings, the en-GB strings file and the Open Government

@@ -43,6 +43,21 @@ class ObfTruckProbeTest {
         assertEquals("the flag the routing file branches on", "true", params["profile_truck"])
     }
 
+    /** The fork's truck table must parse and produce the same derived profile: without it the
+     *  truck silently loses its residential preference, which is invisible on the road. */
+    @Test
+    fun theTruckRoutingTableParses() {
+        val stream = ObfRouteEngine::class.java.classLoader
+            ?.getResourceAsStream("app/vela/core/truck/routing-truck.xml")
+        assertTrue("app/vela/core/truck/routing-truck.xml is on the classpath", stream != null)
+        val params = mutableMapOf<String, String>()
+        val config = net.osmand.router.RoutingConfiguration.parseFromInputStream(stream!!).build(
+            "truck", net.osmand.router.RoutingConfiguration.RoutingMemoryLimits(16, 16), params,
+        )
+        assertEquals("the truck profile is the car router", "car", config.routerName)
+        assertEquals("the flag the routing file branches on", "true", params["profile_truck"])
+    }
+
     @Test
     fun theLorryRoutesOverRealData() {
         assumeTrue("set -DvelaObf=<dir with obf files and index.json>", dir != null)
@@ -53,6 +68,8 @@ class ObfTruckProbeTest {
             Trip("Logrono to Haro", LatLng(42.4627, -2.4449), LatLng(42.5763, -2.8496)),
             Trip("Logrono to Calahorra", LatLng(42.4627, -2.4449), LatLng(42.3036, -1.9646)),
             Trip("Haro to Alfaro", LatLng(42.5763, -2.8496), LatLng(42.1786, -1.7499)),
+            // Across a town: the car may cut through residential streets, the lorry should not.
+            Trip("Logrono across town", LatLng(42.4650, -2.4500), LatLng(42.4490, -2.4300)),
             // One carriageway of the AP-68 tunnel near Haro (OpenStreetMap maxheight 5.57 m):
             // a lorry over that height has to leave the motorway, so its route must be longer.
             Trip("AP-68 tunnel", LatLng(42.44078, -2.91854), LatLng(42.44337, -2.93266), restricted = true),

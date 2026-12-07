@@ -145,7 +145,11 @@ class ObfRouteEngine(private val obfRootOf: () -> File) : RouteEngine {
                             if (truck.enabled) putAll(truck.osmAndParams())
                         }
                     }
-                    val config = builder().build(
+                    // The truck's own table keeps it off residential and service streets (see
+                    // [truckBuilder]); the car and the bike use the one bundled with the router.
+                    val truckTable = mode == TravelMode.DRIVE && app.vela.core.truck.TruckRouting.profile.enabled
+                    val configBuilder = (if (truckTable) truckBuilder() else null) ?: builder()
+                    val config = configBuilder.build(
                         profile,
                         RoutingConfiguration.RoutingMemoryLimits(MEMORY_MB, NATIVE_MEMORY_MB),
                         params,
@@ -522,6 +526,22 @@ class ObfRouteEngine(private val obfRootOf: () -> File) : RouteEngine {
         @Volatile private var cachedBuilder: RoutingConfiguration.Builder? = null
         private fun builder(): RoutingConfiguration.Builder =
             cachedBuilder ?: RoutingConfiguration.getDefault().also { cachedBuilder = it }
+
+        /** The truck's routing table: the bundled one with the fork's truck priorities added
+         *  (residential, living street, service and unclassified cost more, so a loaded lorry
+         *  enters them as late as it can). Null when the resource is missing, and the caller then
+         *  uses [builder], so a lost file costs the truck its preference and nothing else. */
+        @Volatile private var cachedTruckBuilder: RoutingConfiguration.Builder? = null
+        private fun truckBuilder(): RoutingConfiguration.Builder? {
+            cachedTruckBuilder?.let { return it }
+            val stream = ObfRouteEngine::class.java.classLoader
+                ?.getResourceAsStream("app/vela/core/truck/routing-truck.xml") ?: return null
+            val parsed = runCatching {
+                stream.use { RoutingConfiguration.parseFromInputStream(it) }
+            }.getOrNull() ?: return null
+            cachedTruckBuilder = parsed
+            return parsed
+        }
 
         /** [obfType], except that a turn OsmAnd itself would not announce is a CONTINUE. The
          *  router sets `skipToSpeak` on a turn type it emitted for the road's own bend when there

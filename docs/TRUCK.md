@@ -55,6 +55,43 @@ The ADR category is stored as 0 (none) or 1 to 4 for tunnel categories B to E, w
 `routing.xml` uses. `avoid_tunnels` is not needed: the category already selects the
 `hazmat:a` to `hazmat:e` tunnel restrictions.
 
+## Residential and service streets (offline)
+
+The on-device router reads its own table, and the fork ships a copy of it with a truck-only
+preference added: `core/src/main/resources/app/vela/core/truck/routing-truck.xml`. Inside the
+car profile's `profile_truck` branch, before the class rules the whole table shares, it sets:
+
+| Road class | Truck priority | The car's |
+| --- | --- | --- |
+| `residential` | 0.10 | 0.7 |
+| `living_street` | 0.05 | 0.5 |
+| `service` | 0.10 | 0.5 |
+| `unclassified` | 0.40 | 0.7 |
+| `tertiary` | 0.85 | 0.9 |
+
+Priority is a multiplier on the road's cost, so 0.10 makes a residential street ten times dearer
+per meter than the car finds it. A destination inside one is still reached, because entering is
+unavoidable at the end, but the lorry enters as late and as briefly as the router can. The car and
+the bicycle keep the table bundled with the router: this one is parsed only for a truck route, and
+if the file is missing the bundled table is used (the truck then loses the preference and nothing
+else).
+
+Measured on the La Rioja region (obf rev 2026-10-02), same trips as the probe below:
+
+| Trip | Car | Lorry |
+| --- | --- | --- |
+| Logrono to Haro | 47.76 km, 16 steps | 48.25 km, 18 steps |
+| Haro to Alfaro | 120.33 km, 27 steps | 120.67 km, 26 steps |
+
+The online router has no equivalent. The FOSSGIS Valhalla 3.9.3 server ignores
+`low_class_penalty`, `service_penalty`, `use_living_streets`, `exclude_locations` and
+`exclude_polygons` (tested with a 30 km exclusion over a route: unchanged), so a residential
+preference exists only in a downloaded region.
+
+`top_speed` was tried as the "90 km/h lorry" fix and rejected: on a 315 km trip Valhalla answered
+423 km and 6 h 45 min instead of 3 h 16 min, because a lower top speed removes the motorway's
+advantage. Valhalla's own truck speeds already put the lorry 19 percent above the car.
+
 ## Highway hierarchy stays off in truck mode
 
 The baked shortcut sets are the car's and the bicycle's. A car shortcut can bridge a road the
