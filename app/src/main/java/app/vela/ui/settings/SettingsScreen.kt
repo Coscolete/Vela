@@ -30,6 +30,7 @@ import app.vela.ui.settings.sections.PlacesSettingsScreen
 import app.vela.ui.settings.sections.QuickChipsSettingsScreen
 import app.vela.ui.settings.sections.SavedPlacesSettingsScreen
 import app.vela.ui.settings.sections.SearchSettingsScreen
+import app.vela.ui.settings.sections.TruckSettingsScreen
 import app.vela.ui.settings.sections.VoiceSettingsScreen
 
 // A page preview must not steal keypad focus from the page the user is leaving.
@@ -106,6 +107,7 @@ fun SettingsScreen(vm: MapViewModel, navController: androidx.navigation.NavHostC
                         SettingsSection.MAP -> MapSettingsScreen(onBack = toHub, homeSet = state.home != null)
                         SettingsSection.PLACES -> PlacesSettingsScreen(onBack = toHub)
                         SettingsSection.NAVIGATION -> NavigationSettingsScreen(vm, onBack = toHub)
+                        SettingsSection.TRUCK -> TruckSettingsScreen(onBack = toHub)
                         SettingsSection.VOICE -> VoiceSettingsScreen(vm, onBack = toHub, openLibrary = openVoiceLibrary)
                         // Not offered (the switch is off): a restored back stack that still holds
                         // the page goes back to the list.

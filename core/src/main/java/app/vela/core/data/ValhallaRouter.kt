@@ -2,6 +2,7 @@ package app.vela.core.data
 
 import app.vela.core.VelaConfig
 import app.vela.core.data.google.PolylineCodec
+import app.vela.core.truck.TruckProfile
 import app.vela.core.model.LatLng
 import app.vela.core.model.Maneuver
 import app.vela.core.model.ManeuverType
@@ -93,6 +94,79 @@ object ValhallaRouter {
                 http.newCall(req).execute().use { resp ->
                     if (resp.isSuccessful) {
                         return parse(resp.body?.string().orEmpty())
+                    }
+                    if (resp.code in 400..499) return emptyList()
+                }
+            } catch (e: Exception) {
+                // network blip: retry
+            }
+            if (attempt < tries - 1) runCatching { Thread.sleep(200L * (attempt + 1)) }
+        }
+        return emptyList()
+    }
+
+    /**
+     * A truck route through [points] (origin, stops, destination) for [profile], from the same
+     * FOSSGIS service as the bicycle and car routes.
+     *
+     * Valhalla's truck costing reads the OSM restrictions the vehicle hits: `maxheight`,
+     * `maxwidth`, `maxlength`, `maxweight`, `maxaxleload`, `hgv=no`, and the ADR tunnel
+     * categories. The measurements are hard limits here, unlike the "avoid" preferences below,
+     * which stay soft. `use_truck_route` leans toward the signed HGV network without making it a
+     * rule, so a last mile on an unsigned road still answers.
+     *
+     * The route is a drive, so it is parsed with the car grammar. Empty on any failure, so the
+     * caller can fall through to the downloaded region.
+     */
+    fun truckRoute(
+        http: OkHttpClient, points: List<LatLng>, profile: TruckProfile,
+        avoidTolls: Boolean = false, avoidHighways: Boolean = false, avoidFerries: Boolean = false,
+        timeoutMs: Long = 8_000, alternates: Boolean = false, tries: Int = OpenServiceDials.valhallaTries(),
+    ): List<Route> {
+        if (points.size < 2) return emptyList()
+        val body = buildJsonObject {
+            putJsonArray("locations") {
+                points.forEachIndexed { i, p ->
+                    add(buildJsonObject {
+                        put("lat", p.lat); put("lon", p.lng)
+                        // Stops are places to pass through, as in [route]: no U-turn back onto the same street.
+                        if (i in 1 until points.lastIndex) put("type", "through")
+                    })
+                }
+            }
+            put("costing", "truck")
+            putJsonObject("costing_options") {
+                putJsonObject("truck") {
+                    put("height", profile.heightM)
+                    put("width", profile.widthM)
+                    put("length", profile.lengthM)
+                    put("weight", profile.weightT)
+                    put("axle_load", profile.axleLoadT)
+                    put("axle_count", profile.axleCount)
+                    put("hazmat", profile.hazmat)
+                    put("use_truck_route", 0.7)
+                    if (profile.avoidUnpaved) put("exclude_unpaved", true)
+                    if (avoidTolls) put("use_tolls", 0.0)
+                    if (avoidHighways) put("use_highways", 0.0)
+                    if (avoidFerries) put("use_ferry", 0.0)
+                }
+            }
+            put("units", "kilometers")
+            if (alternates && points.size == 2) put("alternates", 2)
+        }.toString()
+        val req = Request.Builder()
+            .url(at("route"))
+            .header("User-Agent", VelaConfig.VELA_UA)
+            .post(body.toRequestBody("application/json; charset=utf-8".toMediaType()))
+            .build()
+        // A planning fetch may take a few seconds on a long international trip; a reroute carries
+        // its own deadline in ([timeoutMs]).
+        val client = http.newBuilder().callTimeout(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS).build()
+        repeat(tries) { attempt ->
+            try {
+                client.newCall(req).execute().use { resp ->
+                    if (resp.isSuccessful) {
+                        return runCatching { parse(resp.body?.string().orEmpty()) }.getOrDefault(emptyList())
                     }
                     if (resp.code in 400..499) return emptyList()
                 }

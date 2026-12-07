@@ -918,6 +918,14 @@ class GoogleMapsDataSource @Inject constructor(
         // A GPX track being ridden answers bicycle trips to its end, reroutes included (TrackRide).
         if (mode == TravelMode.BICYCLE) app.vela.core.data.TrackRide.routeFor(http, destination, waypoints)?.let { return it }
         if (mode != TravelMode.DRIVE) return directionsPlain(origin, destination, mode, waypoints, avoidTolls, avoidHighways, avoidFerries, urgent, departBearingDeg, budgetMs)
+        // Truck mode (Settings > Truck): Google has no truck profile - nothing in its reply knows
+        // the vehicle's height, weight or ADR category - so the open router's truck costing is the
+        // online answer and the downloaded region the offline one. Google stays the last resort,
+        // and its live traffic is lost with it.
+        if (app.vela.core.truck.TruckRouting.profile.enabled) return truckDirections(
+            origin, destination, waypoints, avoidTolls, avoidHighways, avoidFerries, urgent, departBearingDeg, budgetMs,
+            behind, turnRound,
+        )
         // The map's roads round the destination are asked for while the routes are fetched, so
         // the word on the last turn (withLotTurn) is a read from memory by the time they are built.
         if (!app.vela.core.data.LowDataMode.enabled) kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
@@ -984,6 +992,54 @@ class GoogleMapsDataSource @Inject constructor(
                 app.vela.core.nav.ParkingLotTurn.wordDestination(route) { left -> app.vela.core.i18n.NavStringsRegistry.current().intoLot(left) }
             }.getOrNull()
         } ?: route
+    }
+
+    /**
+     * The truck answer: Valhalla's truck costing first, the downloaded region second, and the
+     * ordinary car path only when neither answered. Google is asked last on purpose; a truck sent
+     * down an underpass it does not fit under is the one failure this mode exists to avoid.
+     *
+     * The two truck answers are polished exactly like the car ones, so the last turn says "into
+     * the parking lot" and the steps sit on the line.
+     */
+    private suspend fun truckDirections(
+        origin: LatLng, destination: LatLng, waypoints: List<LatLng>,
+        avoidTolls: Boolean, avoidHighways: Boolean, avoidFerries: Boolean,
+        urgent: Boolean, departBearingDeg: Double?, budgetMs: Long?,
+        behind: List<LatLng>, turnRound: app.vela.core.data.TurnRoundVerdict?,
+    ): List<Route> {
+        val profile = app.vela.core.truck.TruckRouting.profile
+        val points = listOf(origin) + waypoints + destination
+        // The same warm-up the car path does, so the last turn's word reads from memory.
+        if (!app.vela.core.data.LowDataMode.enabled) kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
+            runCatching { app.vela.core.data.naming.RoadNameTiles.roadsAlong(listOf(destination)) }
+        }
+        // A reroute carries its deadline in; a planning fetch gets the full wait. The floor keeps
+        // a tiny leftover budget from cancelling every attempt before the request is sent.
+        val wait = (budgetMs ?: if (urgent) URGENT_DEFAULT_BUDGET_MS else TRUCK_WAIT_MS)
+            .coerceIn(1_500L, TRUCK_WAIT_MS)
+        val online = runCatching {
+            ValhallaRouter.truckRoute(
+                http, points, profile, avoidTolls, avoidHighways, avoidFerries,
+                timeoutMs = wait, alternates = !urgent && waypoints.isEmpty(),
+            )
+        }.getOrDefault(emptyList())
+        val routes = online.ifEmpty {
+            runCatching {
+                routeEngine.route(
+                    origin, destination, TravelMode.DRIVE, avoidTolls, avoidHighways, avoidFerries,
+                    departBearingDeg, maxMs = wait,
+                )
+            }.getOrDefault(emptyList())
+        }
+        if (routes.isEmpty()) {
+            android.util.Log.i("VelaDirections", "truck: neither truck router answered, falling back to the car path")
+            return directionsPlain(
+                origin, destination, TravelMode.DRIVE, waypoints, avoidTolls, avoidHighways, avoidFerries,
+                urgent, departBearingDeg, budgetMs, behind, turnRound,
+            )
+        }
+        return io { coroutineScope { routes.map { r -> async { withLotTurn(onLine(r), urgent) } }.awaitAll() } }
     }
 
     private suspend fun directionsPlain(
@@ -2624,6 +2680,9 @@ class GoogleMapsDataSource @Inject constructor(
         const val HYBRID_WAIT_URGENT_MS = 1_500L
         /** Google's walk is offered only this much shorter than the open router's (issue #478). */
         const val WALK_GOOGLE_SHORTER = 0.15
+        // A truck route crosses borders and reads a denser restriction graph than a car one; the
+        // FOSSGIS instance answered a 620 km Spain trip in about 2 s and a city trip in under 1 s.
+        private const val TRUCK_WAIT_MS = 8_000L
         private const val WALK_GOOGLE_WAIT_MS = 6_000L
         private const val WALK_NAME_WAIT_MS = 8_000L
         private const val SPUR_TURN_NEAR_M = 150.0

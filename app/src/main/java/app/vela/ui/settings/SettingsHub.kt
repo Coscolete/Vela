@@ -85,6 +85,7 @@ internal fun SettingsHub(
             SettingsSection.MAP to stringResource(R.string.settings_map),
             SettingsSection.PLACES to stringResource(R.string.settings_places),
             SettingsSection.NAVIGATION to stringResource(R.string.settings_navigation),
+            SettingsSection.TRUCK to stringResource(R.string.settings_truck),
             SettingsSection.VOICE to stringResource(R.string.settings_voice),
             SettingsSection.ANDROID_AUTO to stringResource(R.string.settings_android_auto),
             SettingsSection.SEARCH to stringResource(R.string.settings_search),
@@ -167,6 +168,13 @@ internal fun SettingsHub(
             subtitle = stringResource(R.string.settings_hub_navigation_sub),
             modifier = rowModifier(SettingsSection.NAVIGATION, first = false),
             onClick = { onOpen(SettingsSection.NAVIGATION, null) },
+        )
+        HubRow(
+            icon = SymOutlined.LocalShipping,
+            title = stringResource(R.string.settings_truck),
+            subtitle = stringResource(R.string.settings_hub_truck_sub),
+            modifier = rowModifier(SettingsSection.TRUCK, first = false),
+            onClick = { onOpen(SettingsSection.TRUCK, null) },
         )
         HubRow(
             icon = SymOutlined.VolumeUp,
@@ -383,6 +391,17 @@ private val SEARCH_INDEX: List<Pair<Int, SettingsSection>> = listOf(
     R.string.settings_load_photos to SettingsSection.PLACES,
     R.string.settings_hide_adult to SettingsSection.PLACES,
     R.string.settings_hide_external_links to SettingsSection.PLACES,
+    // Truck
+    R.string.settings_truck_on to SettingsSection.TRUCK,
+    R.string.settings_truck_size to SettingsSection.TRUCK,
+    R.string.settings_truck_height to SettingsSection.TRUCK,
+    R.string.settings_truck_width to SettingsSection.TRUCK,
+    R.string.settings_truck_length to SettingsSection.TRUCK,
+    R.string.settings_truck_weight to SettingsSection.TRUCK,
+    R.string.settings_truck_axle_load to SettingsSection.TRUCK,
+    R.string.settings_truck_axles to SettingsSection.TRUCK,
+    R.string.settings_truck_hazmat to SettingsSection.TRUCK,
+    R.string.settings_truck_avoid_unpaved to SettingsSection.TRUCK,
     // Navigation
     R.string.settings_keep_screen_on to SettingsSection.NAVIGATION,
     R.string.settings_lock_screen_nav to SettingsSection.NAVIGATION,

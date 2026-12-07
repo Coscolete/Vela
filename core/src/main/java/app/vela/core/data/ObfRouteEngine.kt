@@ -134,6 +134,13 @@ class ObfRouteEngine(private val obfRootOf: () -> File) : RouteEngine {
                         // `avoid_ferries` is the car profile parameter id in the vendored
                         // routing.xml. DRIVE only, like the chip.
                         if (avoidFerries && mode == TravelMode.DRIVE) put("avoid_ferries", "true")
+                        // Truck restrictions (Settings > Truck): the same car profile with its
+                        // profile_truck branch on, reading the vehicle's measurements. Absent when
+                        // the switch is off, so a drive is the plain car route.
+                        if (mode == TravelMode.DRIVE) {
+                            val truck = app.vela.core.truck.TruckRouting.profile
+                            if (truck.enabled) putAll(truck.osmAndParams())
+                        }
                     }
                     val config = builder().build(
                         profile,
@@ -154,7 +161,12 @@ class ObfRouteEngine(private val obfRootOf: () -> File) : RouteEngine {
                     // a file baked before the avoid set costs about a second before it falls back.
                     // A file without HH, or a trip across two files, falls back to the plain
                     // search inside searchRoute on its own.
-                    if (mode == TravelMode.DRIVE || mode == TravelMode.BICYCLE) fe.setDefaultHHRoutingConfig()
+                    // Truck mode stays on the plain search on purpose: the baked sets are the car's
+                    // and the bicycle's, and a car shortcut can bridge a road the truck may not use
+                    // (height, weight, hgv=no), which the local search at the ends would never see.
+                    // A region with no truck set routes correctly, just slower and shorter-range.
+                    val truckProfile = mode == TravelMode.DRIVE && app.vela.core.truck.TruckRouting.profile.enabled
+                    if ((mode == TravelMode.DRIVE && !truckProfile) || mode == TravelMode.BICYCLE) fe.setDefaultHHRoutingConfig()
                     val ctx = fe.buildRoutingContext(
                         config, null, readers.toTypedArray(),
                         RoutePlannerFrontEnd.RouteCalculationMode.NORMAL,
@@ -493,7 +505,10 @@ class ObfRouteEngine(private val obfRootOf: () -> File) : RouteEngine {
 
         // routing.xml profile names.
         private fun profileFor(mode: TravelMode): String? = when (mode) {
-            TravelMode.DRIVE -> "car"
+            // "truck" is the car profile with routing.xml's profile_truck branch on; the
+            // dimensions travel as parameters ([TruckProfile.osmAndParams]).
+            TravelMode.DRIVE ->
+                if (app.vela.core.truck.TruckRouting.profile.enabled) "truck" else "car"
             TravelMode.BICYCLE -> "bicycle"
             TravelMode.WALK -> "pedestrian"
             else -> null

@@ -127,7 +127,9 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 
 ## Routes
 
-- Directions by car, foot, bike or transit, from where you are or any start you pick.
+- Directions by car, foot, bike or transit, from where you are or any start you pick. With
+  Settings > Truck on, a drive is planned for the truck's height, width, length, weight, axle load
+  and ADR category, online and offline (`docs/TRUCK.md`).
 - A drive follows Google's route, which knows traffic and closures. Street names, lanes and exits
   come from open data. With Google off the route comes from open routers, and keeps off farm tracks.
 - A turn on Google's route that OpenStreetMap bans, and both open routers refuse, is replaced by

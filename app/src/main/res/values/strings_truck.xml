@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Truck routing (Settings > Truck). Kept out of strings.xml so an upstream merge never touches it. -->
+<resources>
+    <string name="settings_truck">Truck</string>
+    <string name="settings_hub_truck_sub">Height, weight and ADR for truck routes</string>
+    <string name="settings_truck_on">Plan for my truck</string>
+    <string name="settings_truck_on_hint">Routes respect the vehicle\'s height, width, length, weight and ADR category.</string>
+    <string name="settings_truck_off_hint">Off: routes are the same as a car\'s.</string>
+    <string name="settings_truck_size">Vehicle</string>
+    <string name="settings_truck_size_hint">Measured over the whole vehicle, as it is driven.</string>
+    <string name="settings_truck_height">Height</string>
+    <string name="settings_truck_width">Width</string>
+    <string name="settings_truck_length">Length</string>
+    <string name="settings_truck_weight">Weight at full load</string>
+    <string name="settings_truck_axle_load">Max axle load</string>
+    <string name="settings_truck_axles">Axles</string>
+    <string name="settings_truck_hazmat">Dangerous goods</string>
+    <string name="settings_truck_hazmat_none">None</string>
+    <string name="settings_truck_hazmat_b">B</string>
+    <string name="settings_truck_hazmat_c">C</string>
+    <string name="settings_truck_hazmat_d">D</string>
+    <string name="settings_truck_hazmat_e">E</string>
+    <string name="settings_truck_hazmat_hint">The ADR tunnel category. B is the least restrictive and E the most.</string>
+    <string name="settings_truck_avoid_unpaved">Avoid unpaved roads</string>
+    <string name="settings_truck_avoid_unpaved_hint">Stays on paved roads unless the trip starts or ends on a track.</string>
+    <string name="settings_truck_note">Truck routes come from the open router and the downloaded region. Google\'s live traffic is not available in this mode.</string>
+    <string name="settings_truck_unit_m">m</string>
+    <string name="settings_truck_unit_t">t</string>
+</resources>

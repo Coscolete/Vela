@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_truck">Camión</string>
+    <string name="settings_hub_truck_sub">Altura, peso y ADR para rutas de camión</string>
+    <string name="settings_truck_on">Planificar para mi camión</string>
+    <string name="settings_truck_on_hint">Las rutas respetan la altura, anchura, longitud, peso y categoría ADR del vehículo.</string>
+    <string name="settings_truck_off_hint">Desactivado: las rutas son las mismas que las de un coche.</string>
+    <string name="settings_truck_size">Vehículo</string>
+    <string name="settings_truck_size_hint">Medidas sobre el conjunto completo, tal como circula.</string>
+    <string name="settings_truck_height">Altura</string>
+    <string name="settings_truck_width">Anchura</string>
+    <string name="settings_truck_length">Longitud</string>
+    <string name="settings_truck_weight">Peso a plena carga</string>
+    <string name="settings_truck_axle_load">Carga máxima por eje</string>
+    <string name="settings_truck_axles">Ejes</string>
+    <string name="settings_truck_hazmat">Mercancías peligrosas</string>
+    <string name="settings_truck_hazmat_none">Ninguna</string>
+    <string name="settings_truck_hazmat_b">B</string>
+    <string name="settings_truck_hazmat_c">C</string>
+    <string name="settings_truck_hazmat_d">D</string>
+    <string name="settings_truck_hazmat_e">E</string>
+    <string name="settings_truck_hazmat_hint">Categoría de túnel ADR. La B es la menos restrictiva y la E la más.</string>
+    <string name="settings_truck_avoid_unpaved">Evitar pistas sin asfaltar</string>
+    <string name="settings_truck_avoid_unpaved_hint">Mantiene la ruta en vías pavimentadas salvo que el viaje empiece o acabe en una pista.</string>
+    <string name="settings_truck_note">Las rutas de camión vienen del router abierto y de la región descargada. En este modo no hay tráfico en vivo de Google.</string>
+    <string name="settings_truck_unit_m">m</string>
+    <string name="settings_truck_unit_t">t</string>
+</resources>
