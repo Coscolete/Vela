@@ -356,6 +356,15 @@ In the code behind an adb-only switch, so no one sees it. Each says what it wait
 Each of these passed its unit tests and has not been seen or heard where it matters. Take one
 off the list when it has been.
 
+- The countdown on the prompts that close themselves (SPEC 10.2, `PromptCountdown`): the ring
+  around the X, and the fill across Switch on a faster route that will be taken. Unit tests for
+  the clock; every prompt seen on the Android 8 emulator in a simulated drive around Davis, day
+  and night, in landscape, at font scale 1.3, in Persian and over a 3-button navigation bar, the
+  faster-route card with "Take faster routes automatically" on and off, and the heads-up card
+  with animations removed. Material You contrast is worked out from its tones only. Not yet
+  seen on a phone: check on a release build that both move smoothly with no dropped frames, that
+  Switch reads well in Material You colors, and that a real faster-route offer still resolves at
+  ten seconds.
 - A recorded drive keeps what the turn cards showed (`C` lines), each step's lanes, lights, stop
   signs and side, the light updates (`MU`), and the screen and view notes (SPEC 4.10): unit tests
   and the desk replay of a made-up drive. Not yet recorded on a phone or with a car screen up;
