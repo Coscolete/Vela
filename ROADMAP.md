@@ -499,11 +499,17 @@ off the list when it has been.
   real head unit or a car, Gearslip, a surface that changes size within a session (the Desktop
   Head Unit's layouts change only the visible area), the stuck-surface probe, the fallback firing
   on its own, and heat on a drive longer than about twenty minutes (a 22 minute demo drive reached
-  thermal status 2 near its end).
+  thermal status 2 near its end). Not seen on a screen: the phone's card off the route or away
+  from a GPX track (unit tests).
 - The car map follows "Road behind you" (SPEC 10.6): off, the driven part disappears behind the
-  arrow on the live map and on snapshots; on, it stays gray. Unit tests for the piece's colors and
-  the snapshot stroke. Not yet seen on the Desktop Head Unit, with the trail on and off, in traffic
-  colors, paused, and on the snapshot fallback (`carLiveMap` 0).
+  arrow on the live map and on snapshots; on, it stays gray. Seen on the Desktop Head Unit on demo
+  drives from Davis toward Sacramento: both settings on the live map and on snapshots
+  (`carLiveMap` 0), paused on both, and a car connected in the middle of a drive. The line's two
+  copies (`CarPieceSlots`): over two such drives, 10 of 11 moves of the piece showed the new copy 3
+  to 6 frames after the move, once its tiles held it, and the one made with the map panned away
+  showed at once; about 350 screenshots taken across them, with the trail on and off, showed no
+  color behind the arrow. Not seen: traffic colors on the piece (no traffic on those drives), the setting
+  changed during a drive, and a real head unit.
 - The arrival says "You have arrived" without a side when the car was last seen in the
   destination zone off the line or driving the other way along it (SPEC 4.6,
   `NavState.endOffLine`): unit tests for another aisle of a lot, a U-turn, one GPS jump and a
