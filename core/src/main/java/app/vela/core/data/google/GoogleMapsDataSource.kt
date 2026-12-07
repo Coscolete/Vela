@@ -1007,7 +1007,10 @@ class GoogleMapsDataSource @Inject constructor(
         avoidTolls: Boolean, avoidHighways: Boolean, avoidFerries: Boolean,
         urgent: Boolean, departBearingDeg: Double?, budgetMs: Long?,
         behind: List<LatLng>, turnRound: app.vela.core.data.TurnRoundVerdict?,
-    ): List<Route> {
+    ): List<Route> = io {
+        // io, not the caller's thread: the view model calls this from Main.immediate, and a socket
+        // opened there throws NetworkOnMainThreadException, which this function would read as "no
+        // truck router answered" while the UI froze for the length of the attempt.
         val profile = app.vela.core.truck.TruckRouting.profile
         val points = listOf(origin) + waypoints + destination
         // The same warm-up the car path does, so the last turn's word reads from memory.
@@ -1034,12 +1037,12 @@ class GoogleMapsDataSource @Inject constructor(
         }
         if (routes.isEmpty()) {
             android.util.Log.i("VelaDirections", "truck: neither truck router answered, falling back to the car path")
-            return directionsPlain(
+            return@io directionsPlain(
                 origin, destination, TravelMode.DRIVE, waypoints, avoidTolls, avoidHighways, avoidFerries,
                 urgent, departBearingDeg, budgetMs, behind, turnRound,
             ).map { it.copy(truckUnchecked = true) }
         }
-        return io { coroutineScope { routes.map { r -> async { withLotTurn(onLine(r), urgent) } }.awaitAll() } }
+        coroutineScope { routes.map { r -> async { withLotTurn(onLine(r), urgent) } }.awaitAll() }
     }
 
     private suspend fun directionsPlain(

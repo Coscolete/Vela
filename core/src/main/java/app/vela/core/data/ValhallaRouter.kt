@@ -166,12 +166,15 @@ object ValhallaRouter {
             try {
                 client.newCall(req).execute().use { resp ->
                     if (resp.isSuccessful) {
-                        return runCatching { parse(resp.body?.string().orEmpty()) }.getOrDefault(emptyList())
+                        val parsed = runCatching { parse(resp.body?.string().orEmpty()) }
+                        if (parsed.isFailure) android.util.Log.i("VelaDirections", "truck: Valhalla reply did not parse (${parsed.exceptionOrNull()?.javaClass?.simpleName})")
+                        return parsed.getOrDefault(emptyList())
                     }
+                    android.util.Log.i("VelaDirections", "truck: Valhalla answered HTTP ${resp.code}")
                     if (resp.code in 400..499) return emptyList()
                 }
             } catch (e: Exception) {
-                // network blip: retry
+                android.util.Log.i("VelaDirections", "truck: Valhalla request failed (${e.javaClass.simpleName})")
             }
             if (attempt < tries - 1) runCatching { Thread.sleep(200L * (attempt + 1)) }
         }
