@@ -605,6 +605,12 @@ off the list when it has been.
 - The road-name pill after a road changes its name partway along a step that a stretch covers
   (SPEC 4.1, `HybridRoute.stitch`, `withCarried`): stitch tests only. Not yet seen on a drive, and
   the tiles' rename there was not replayed from the drive's file.
+- The turn's light or stop sign in its blue street bubble, in a white tile at the tail's end as
+  Google draws it, and the map's own glyph at that corner left out while the bubble shows it
+  (SPEC 4.9, Street callouts): seen on an emulator in simulated drives through Davis, at a light
+  and at a stop sign, light and dark map, a long name, the bubble switching sides at the screen's
+  edge, and Persian. Not yet seen on a phone or a real drive, nor with a right-to-left street name,
+  a camera on the corner or a bubble centered over its tail.
 - The turn bubble beside a light, stop sign or camera on the corner moves 32 dp on screen
   instead of 20 m along the street (SPEC 4.9, Street callouts): seen on an emulator at a stop
   sign at stop zoom. Not yet seen at a light on a drive, zoomed in while stopped.
