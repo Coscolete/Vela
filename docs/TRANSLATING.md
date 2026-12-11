@@ -146,3 +146,17 @@ placeholder, and adds no web address or link. The repository variable
 New strings go into the English file only, in the same commit as the feature.
 `python3 tools/check-translations.py` prints what each language is missing. Before editing a
 `values-<lang>` file by hand, merge Weblate's open pull request if one is waiting.
+
+## Spanish completed without Weblate (this fork)
+
+This fork completes Spanish with a second file instead of editing `values-es/strings.xml`, so a
+Weblate pull request for Spanish never conflicts with it:
+
+- `app/src/main/res/values-es/strings_es_extra.xml` holds the entries the Spanish file is
+  missing. Android merges every file in `values-es`.
+- `tools/es-missing.py` lists the keys still in English, keys the extra file repeats from
+  `values-es/strings.xml`, keys Weblate now translates itself, and placeholder mismatches.
+  `--skeleton` prints an empty entry for each missing key.
+
+A key in both files fails the resource link. Delete a repeated key from the extra file when the
+script reports one.
